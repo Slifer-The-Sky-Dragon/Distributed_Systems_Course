@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package app.client.v1;
+
+import "common/v1/types.proto";
+import "google/protobuf/empty.proto";
+
+message ServerResponse {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    string timestamp = 3;
+    app.common.v1.Transaction transaction = 4;
+    int32 result_code = 5;
+}
+
+message TransactionList {
+    repeated app.common.v1.Transaction transaction_list = 1;
+}
+
+message RunnerResponse {
+    int32 code = 1;
+}
+
+service ClientService {
+    rpc SendRequestResult(ServerResponse) returns (google.protobuf.Empty);
+    rpc SendTransactionList(TransactionList) returns (RunnerResponse);
+}

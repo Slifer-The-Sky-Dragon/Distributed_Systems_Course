@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package app.server.v1;
+
+import "common/v1/types.proto";
+import "google/protobuf/empty.proto";
+
+message StringResult {
+    string result = 1;
+}
+
+message SeqInfo {
+    int32 seq_num = 1;
+}
+
+message PrepareMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+}
+
+message AcceptInfo {
+    app.common.v1.BallotNumber accept_num = 1;
+    int32 accept_seq = 2;
+    app.common.v1.ClientRequest accept_val = 3;
+}
+
+message AckMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    repeated AcceptInfo accept_sequence = 3;
+}
+
+message AcceptMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    int32 s = 3;
+    app.common.v1.ClientRequest m = 4;
+}
+
+message AcceptedMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    int32 s = 3;
+    app.common.v1.ClientRequest m = 4;
+    int32 n = 5;
+}
+
+message CommitMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    int32 s = 3;
+    app.common.v1.ClientRequest m = 4;
+}
+
+message NewViewMessage {
+    string tag = 1;
+    app.common.v1.BallotNumber b = 2;
+    repeated AcceptInfo accept_log = 3;
+}
+
+service RequestProcessService {
+    rpc SendRequest(app.common.v1.ClientRequest) returns (google.protobuf.Empty);
+    rpc ActivateServer(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc DeactivateServer(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc DeactivateLeaderServer(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc GetDatabase(google.protobuf.Empty) returns (StringResult);
+    rpc GetLog(google.protobuf.Empty) returns (StringResult);
+    rpc GetSeqInfo(SeqInfo) returns (StringResult);
+    rpc SendPrepareRequest(PrepareMessage) returns (google.protobuf.Empty);
+    rpc SendAcknowledgeResponse(AckMessage) returns (google.protobuf.Empty);
+    rpc SendAcceptMessage(AcceptMessage) returns (google.protobuf.Empty);
+    rpc SendAcceptedMessage(AcceptedMessage) returns (google.protobuf.Empty);
+    rpc SendCommitMessage(CommitMessage) returns (google.protobuf.Empty);
+    rpc SendNewViewMessage(NewViewMessage) returns (google.protobuf.Empty);
+}
