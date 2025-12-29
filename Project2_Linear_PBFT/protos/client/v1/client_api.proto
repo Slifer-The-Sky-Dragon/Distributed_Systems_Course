@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package app.client.v1;
+
+import "common/v1/types.proto";
+import "google/protobuf/empty.proto";
+
+message ReplyRequest {
+    string tag = 1;
+    int32 v = 2;
+    string timestamp = 3;
+    int32 c = 4;
+    int32 i = 5;
+    int32 result = 6;
+}
+
+message SignedReplyRequest {
+    ReplyRequest request = 1;
+    bytes signature = 2;
+}
+
+message OperationList {
+    repeated app.common.v1.Operation operation_list = 1;
+}
+
+message RunnerResponse {
+    int32 code = 1;
+}
+
+service ClientService {
+    rpc SendReplyResult(SignedReplyRequest) returns (google.protobuf.Empty);
+    rpc SendOperationList(OperationList) returns (RunnerResponse);
+}

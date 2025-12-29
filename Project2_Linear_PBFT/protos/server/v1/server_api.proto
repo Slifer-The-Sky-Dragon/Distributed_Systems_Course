@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package app.server.v1;
+
+import "common/v1/types.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/any.proto";
+
+message StringResult {
+    string result = 1;
+}
+
+message SeqInfo {
+    int32 seq_num = 1;
+}
+
+message Request {
+    google.protobuf.Any content = 1;
+}
+
+message PrePrepareRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    bytes d = 4;
+}
+
+message SignedPrePrepareRequest {
+    PrePrepareRequest request = 1;
+    bytes signature = 2;
+    app.common.v1.SignedClientRequest m = 3;
+}
+
+message PrepareRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    bytes d = 4;
+    int32 i = 5;
+}
+
+message SignedPrepareRequest {
+    PrepareRequest request = 1;
+    bytes signature = 2;
+}
+
+message SignatureInfo {
+    int32 i = 1;
+    bytes signature = 2;
+}
+
+message CollectorPrepareRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    bytes d = 4;
+    repeated SignatureInfo collected_signatures = 5;
+}
+
+message SignedCollectorPrepareRequest {
+    CollectorPrepareRequest request = 1;
+    bytes signature = 2;
+}
+
+message CommitRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    bytes d = 4;
+    int32 i = 5;
+}
+
+message SignedCommitRequest {
+    CommitRequest request = 1;
+    bytes signature = 2;
+}
+
+message CollectorCommitRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    bytes d = 4;
+    repeated SignatureInfo collected_signatures = 5;
+}
+
+message SignedCollectorCommitRequest {
+    CollectorCommitRequest request = 1;
+    bytes signature = 2;
+}
+
+message ViewChangeRequest {
+    string tag = 1;
+    int32 v = 2;
+    int32 n = 3;
+    int32 c = 4;
+    repeated CollectorPrepareRequest p = 5;
+    int32 i = 6;
+}
+
+message SignedViewChangeRequest {
+    ViewChangeRequest request = 1;
+    bytes signature = 2;
+}
+
+message SignedPrePrepareRequestWithNoMessage {
+    PrePrepareRequest request = 1;
+    bytes signature = 2;
+}
+
+message NewViewRequest {
+    string tag = 1;
+    int32 v = 2;
+    repeated SignedViewChangeRequest signed_view_change_requests = 3;
+    repeated SignedPrePrepareRequestWithNoMessage o = 4;
+}
+
+message SignedNewViewRequest {
+    NewViewRequest request = 1;
+    bytes signature = 2;
+}
+
+message ClientRequestQuery {
+    bytes d = 1;
+    int32 i = 2;
+}
+
+message SignedClientRequestQuery {
+    ClientRequestQuery request = 1;
+    bytes signature = 2;
+}
+
+message SignedClientRequestQueryResponse {
+    app.common.v1.SignedClientRequest m = 1;
+    bytes signature = 2;
+}
+
+message EnableInfo {
+    bool is_byz = 1;
+    int32 sign_attack = 2;
+    int32 crash_attack = 3;
+    int32 time_attack = 4;
+    repeated int32 dark_attack = 5;
+    repeated int32 equivocation_attack = 6;
+}
+
+service RequestProcessService {
+    rpc SendRequest(Request) returns (google.protobuf.Empty);
+    rpc Reset(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc Enable(EnableInfo) returns (google.protobuf.Empty);
+    rpc GetDatabase(google.protobuf.Empty) returns (StringResult);
+    rpc GetLog(google.protobuf.Empty) returns (StringResult);
+    rpc GetSeqInfo(SeqInfo) returns (StringResult);
+    rpc GetView(google.protobuf.Empty) returns (StringResult);
+}

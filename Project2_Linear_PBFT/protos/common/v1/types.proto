@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package app.common.v1;
+
+message Operation {
+    int32 sender_id = 1;
+    int32 receiver_id = 2;
+    int32 amount = 3;
+}
+
+message ClientRequest {
+    string tag = 1;
+    Operation o = 2;
+    string t = 3;
+    int32 c = 4;
+}
+
+message SignedClientRequest {
+    ClientRequest request = 1;
+    bytes signature = 2;
+}
+
+message ReadOnlyRequest {
+    string tag = 1;
+    string t = 2;
+    int32 c = 3;
+}
+
+message SignedReadOnlyRequest {
+    ReadOnlyRequest request = 1;
+    bytes signature = 2;
+}
